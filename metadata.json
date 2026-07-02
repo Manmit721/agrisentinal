@@ -1,0 +1,6 @@
+{
+  "name": "AgriSentinel",
+  "description": "AI-Powered Crop Yield Prediction & Optimization platform for farmers to monitor crops, predict yields, and receive smart recommendations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

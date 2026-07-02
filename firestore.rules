@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper: is user logged in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper: is owner of profile
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Helper: is valid string size
+    function isValidString(val, minSize, maxSize) {
+      return val is string && val.size() >= minSize && val.size() <= maxSize;
+    }
+
+    // Validation for UserProfile
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['name', 'email', 'role', 'farmSize', 'location'])
+        && data.keys().size() >= 5 && data.keys().size() <= 7
+        && isValidString(data.name, 1, 100)
+        && isValidString(data.email, 3, 100)
+        && isValidString(data.role, 4, 10)
+        && isValidString(data.farmSize, 1, 50)
+        && isValidString(data.location, 1, 150);
+    }
+
+    // Validation for SavedPrediction
+    function isValidPrediction(data) {
+      return data.keys().hasAll(['userId', 'timestamp', 'input', 'result'])
+        && data.keys().size() == 4
+        && data.userId == request.auth.uid
+        && isValidString(data.timestamp, 1, 100)
+        && data.input is map
+        && data.result is map;
+    }
+
+    // Validation for SavedReport
+    function isValidReport(data) {
+      return data.keys().hasAll(['userId', 'title', 'date', 'crop', 'yield', 'location', 'soilType'])
+        && data.keys().size() == 7
+        && data.userId == request.auth.uid
+        && isValidString(data.title, 1, 150)
+        && isValidString(data.date, 1, 100)
+        && isValidString(data.crop, 1, 100)
+        && isValidString(data.yield, 1, 100)
+        && isValidString(data.location, 1, 150)
+        && isValidString(data.soilType, 1, 100);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidUserProfile(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /predictions/{predictionId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isValidPrediction(request.resource.data);
+      allow update: if false;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    match /reports/{reportId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isValidReport(request.resource.data);
+      allow update: if false;
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

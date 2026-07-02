@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile containing agronomic preferences and information",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string" },
+        "farmSize": { "type": "string" },
+        "location": { "type": "string" },
+        "joinedDate": { "type": "string" }
+      },
+      "required": ["name", "email", "role", "farmSize", "location"]
+    },
+    "SavedPrediction": {
+      "title": "SavedPrediction",
+      "description": "Agronomic diagnostic prediction report",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "input": { "type": "object" },
+        "result": { "type": "object" }
+      },
+      "required": ["userId", "timestamp", "input", "result"]
+    },
+    "SavedReport": {
+      "title": "SavedReport",
+      "description": "Saved laboratory diagnostic reports",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "date": { "type": "string" },
+        "crop": { "type": "string" },
+        "yield": { "type": "string" },
+        "location": { "type": "string" },
+        "soilType": { "type": "string" }
+      },
+      "required": ["userId", "title", "date", "crop", "yield", "location", "soilType"]
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Stores individual user profile data"
+    },
+    "predictions/{predictionId}": {
+      "schema": "SavedPrediction",
+      "description": "Stores user diagnostic and agronomic predictions"
+    },
+    "reports/{reportId}": {
+      "schema": "SavedReport",
+      "description": "Stores saved lab reports for diagnostic outcomes"
+    }
+  }
+}
